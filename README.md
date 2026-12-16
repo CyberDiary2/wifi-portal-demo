@@ -100,6 +100,28 @@ fictional.**
 - On disk: `captured/credentials.jsonl` (one JSON object per submission; git-ignored).
 - "Clear all" button on `/admin`, or delete the file.
 
+## Troubleshooting
+
+**The portal doesn't auto-open after connecting.**
+First confirm the server is reachable: on the connected device, browse to
+**`http://10.0.0.1/`** (plain HTTP). If that shows the page, the AP/portal are fine and
+only the auto-popup failed. Causes and fixes:
+
+- **Port 53 taken by another resolver** (often `systemd-resolved`): dnsmasq's DNS fails,
+  so the device's captive probe never resolves to the portal. Free it:
+  `sudo systemctl stop systemd-resolved`, then re-run. `run.sh` now warns if `:53` is busy.
+- **The browser went to HTTPS.** The portal is HTTP-only, so there's no redirect for
+  `https://`. Test with an HTTP URL like `http://neverssl.com`. `run.sh` redirects all
+  client port-80 traffic to the portal, which is what triggers the OS captive check.
+- **Phone cached "this network has internet."** Toggle WiFi off/on, or forget and rejoin
+  the network, to force a fresh captive-portal check.
+
+**No IP on the client / `dnsmasq failed`.** Another DNS/DHCP service is running. Stop it
+(`systemd-resolved`, another `dnsmasq`) and re-run.
+
+**`hostapd failed`.** The adapter likely doesn't support AP mode — check
+`iw list | grep -A12 "Supported interface modes"` for `* AP`.
+
 ## Defenses (the actual takeaway)
 
 - A WiFi sign-in page should **never ask for an account password**. If it does, leave.
