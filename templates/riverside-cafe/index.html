@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!--
+  DEMO CAPTIVE PORTAL - FICTIONAL BRAND ("Riverside Cafe").
+  For an AUTHORIZED, own-equipment awareness demo only.
+  Do NOT clone a real company's branding/logo/name to capture real credentials -
+  that is impersonation. Keep the brand fictional on anything you publish.
+
+  Drop this into wifipumpkin3's captiveflask templates and point the form at the
+  capture endpoint wp3 expects (see the script). The <form> action below is a
+  placeholder; wp3 rewrites/handles the POST for you.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Riverside Cafe - Free WiFi</title>
+<style>
+  :root { --brand:#0a7d5a; --ink:#1b2a27; --muted:#6b7a76; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+         background:#eef3f1; color:var(--ink); display:flex; min-height:100vh;
+         align-items:center; justify-content:center; padding:20px; }
+  .card { width:100%; max-width:380px; background:#fff; border-radius:16px;
+          box-shadow:0 10px 30px rgba(0,0,0,.08); overflow:hidden; }
+  .head { background:var(--brand); color:#fff; padding:26px 24px 22px; text-align:center; }
+  .logo { width:52px; height:52px; border-radius:12px; background:#fff2; margin:0 auto 10px;
+          display:flex; align-items:center; justify-content:center; font-size:26px; }
+  .head h1 { font-size:19px; margin:0; font-weight:650; }
+  .head p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  .body { padding:24px; }
+  .body p.note { font-size:13px; color:var(--muted); margin:0 0 18px; line-height:1.5; }
+  label { display:block; font-size:12px; font-weight:600; color:var(--muted);
+          margin:0 0 6px; text-transform:uppercase; letter-spacing:.03em; }
+  input { width:100%; padding:12px 14px; border:1px solid #d7e0dd; border-radius:10px;
+          font-size:15px; margin-bottom:16px; }
+  input:focus { outline:none; border-color:var(--brand); }
+  .terms { display:flex; gap:8px; font-size:12px; color:var(--muted); margin-bottom:18px; }
+  button { width:100%; padding:13px; border:0; border-radius:10px; background:var(--brand);
+           color:#fff; font-size:15px; font-weight:650; cursor:pointer; }
+  .foot { text-align:center; font-size:11px; color:var(--muted); padding:0 24px 20px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="logo">&#9749;</div>
+      <h1>Riverside Cafe Guest WiFi</h1>
+      <p>Complimentary internet for our guests</p>
+    </div>
+    <div class="body">
+      <p class="note">Sign in to connect. Please use your email so we can send your
+         receipt and today's offers. By connecting you agree to our acceptable-use policy.</p>
+      <form method="post" action="/login">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Your password" required>
+        <div class="terms">
+          <input type="checkbox" id="t" checked>
+          <label for="t" style="text-transform:none;font-weight:400;margin:0;">
+            I agree to the terms of service</label>
+        </div>
+        <button type="submit">Connect to WiFi</button>
+      </form>
+    </div>
+    <div class="foot">Riverside Cafe &middot; Secure guest access</div>
+  </div>
+</body>
+</html>
