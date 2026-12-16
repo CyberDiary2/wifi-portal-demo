@@ -107,9 +107,12 @@ First confirm the server is reachable: on the connected device, browse to
 **`http://10.0.0.1/`** (plain HTTP). If that shows the page, the AP/portal are fine and
 only the auto-popup failed. Causes and fixes:
 
-- **Port 53 taken by another resolver** (often `systemd-resolved`): dnsmasq's DNS fails,
-  so the device's captive probe never resolves to the portal. Free it:
-  `sudo systemctl stop systemd-resolved`, then re-run. `run.sh` now warns if `:53` is busy.
+- **Port 53 taken by another resolver**: dnsmasq's DNS fails, so the device's captive
+  probe never resolves to the portal. Find what holds it with `sudo ss -ltnp | grep ':53 '`
+  and stop that service with your init — on **Artix**: `rc-service`/`sv`/`s6`/`dinitctl`
+  (common holders: `dnscrypt-proxy`, `unbound`, `connman`, another `dnsmasq`); on systemd
+  distros it's usually `systemd-resolved` (`sudo systemctl stop systemd-resolved`). `run.sh`
+  warns if `:53` is busy.
 - **The browser went to HTTPS.** The portal is HTTP-only, so there's no redirect for
   `https://`. Test with an HTTP URL like `http://neverssl.com`. `run.sh` redirects all
   client port-80 traffic to the portal, which is what triggers the OS captive check.

@@ -69,7 +69,9 @@ cleanup(){
   iptables -t nat -D PREROUTING -i "$IFACE" -p tcp --dport 80 -j REDIRECT --to-ports 80 2>/dev/null || true
   ip addr flush dev "$IFACE" 2>/dev/null || true
   rm -rf "$TMP"
-  echo "[*] done. (you may need to restart NetworkManager: sudo rc-service NetworkManager start)"
+  echo "[*] done. (you may need to restart your network service, e.g."
+  echo "    Artix OpenRC: sudo rc-service NetworkManager restart | runit: sudo sv restart NetworkManager"
+  echo "    s6: sudo s6-rc ... | dinit: sudo dinitctl restart NetworkManager | or: nmcli dev set $IFACE managed yes)"
 }
 trap cleanup EXIT INT TERM
 
@@ -89,9 +91,12 @@ kill -0 "$HOSTAPD_PID" 2>/dev/null || { echo "hostapd failed:"; cat "$TMP/hostap
 
 echo "[*] starting dnsmasq (DHCP + DNS -> portal)"
 if ss -ltn 2>/dev/null | grep -q ':53 '; then
-  echo "    WARNING: something already holds port 53 (often systemd-resolved)."
-  echo "    dnsmasq's DNS may fail -> no captive-portal popup. Free it with e.g.:"
-  echo "        sudo systemctl stop systemd-resolved"
+  echo "    WARNING: something already holds port 53. dnsmasq's DNS may fail ->"
+  echo "    no captive-portal popup. Identify and stop it, e.g.:"
+  echo "        sudo ss -ltnp | grep ':53 '      # see what it is"
+  echo "    then stop that service with YOUR init (Artix: rc-service/sv/s6/dinitctl;"
+  echo "    systemd distros: systemctl). Common holders: dnscrypt-proxy, unbound,"
+  echo "    connman, or another dnsmasq."
 fi
 dnsmasq -C "$TMP/dnsmasq.conf" -d >"$TMP/dnsmasq.log" 2>&1 & DNSMASQ_PID=$!
 sleep 1
