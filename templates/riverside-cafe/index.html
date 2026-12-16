@@ -1,69 +1,129 @@
 <!DOCTYPE html>
 <!--
-  DEMO CAPTIVE PORTAL - FICTIONAL BRAND ("Riverside Cafe").
-  For an AUTHORIZED, own-equipment awareness demo only.
-  Do NOT clone a real company's branding/logo/name to capture real credentials -
-  that is impersonation. Keep the brand fictional on anything you publish.
-
-  Drop this into wifipumpkin3's captiveflask templates and point the form at the
-  capture endpoint wp3 expects (see the script). The <form> action below is a
-  placeholder; wp3 rewrites/handles the POST for you.
+  DEMO CAPTIVE PORTAL - FICTIONAL BRAND ("Riverside Cafe" / "RiverNet").
+  Guest-WiFi SIGN-UP page. For an AUTHORIZED, own-equipment awareness demo only.
+  Do NOT clone a real company's branding/name to capture real credentials - that is
+  impersonation. Keep the brand fictional on anything you publish.
+  The <form> posts to /login; the Flask app records every field and shows them on /admin.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Riverside Cafe - Free WiFi</title>
+<title>Riverside Cafe - Free Guest WiFi</title>
 <style>
-  :root { --brand:#0a7d5a; --ink:#1b2a27; --muted:#6b7a76; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
-         background:#eef3f1; color:var(--ink); display:flex; min-height:100vh;
-         align-items:center; justify-content:center; padding:20px; }
-  .card { width:100%; max-width:380px; background:#fff; border-radius:16px;
-          box-shadow:0 10px 30px rgba(0,0,0,.08); overflow:hidden; }
-  .head { background:var(--brand); color:#fff; padding:26px 24px 22px; text-align:center; }
-  .logo { width:52px; height:52px; border-radius:12px; background:#fff2; margin:0 auto 10px;
-          display:flex; align-items:center; justify-content:center; font-size:26px; }
-  .head h1 { font-size:19px; margin:0; font-weight:650; }
-  .head p { margin:4px 0 0; font-size:13px; opacity:.9; }
-  .body { padding:24px; }
-  .body p.note { font-size:13px; color:var(--muted); margin:0 0 18px; line-height:1.5; }
-  label { display:block; font-size:12px; font-weight:600; color:var(--muted);
-          margin:0 0 6px; text-transform:uppercase; letter-spacing:.03em; }
-  input { width:100%; padding:12px 14px; border:1px solid #d7e0dd; border-radius:10px;
-          font-size:15px; margin-bottom:16px; }
-  input:focus { outline:none; border-color:var(--brand); }
-  .terms { display:flex; gap:8px; font-size:12px; color:var(--muted); margin-bottom:18px; }
-  button { width:100%; padding:13px; border:0; border-radius:10px; background:var(--brand);
-           color:#fff; font-size:15px; font-weight:650; cursor:pointer; }
-  .foot { text-align:center; font-size:11px; color:var(--muted); padding:0 24px 20px; }
+  :root{
+    --brand:#0a7d5a; --brand-dark:#086048; --ink:#17211e; --muted:#6b7a76;
+    --line:#e2eae7; --bg:#eef3f1; --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#dff0ea 0%,var(--bg) 46%);
+    color:var(--ink); min-height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; padding:18px;
+  }
+  .card{width:100%; max-width:400px; background:#fff; border-radius:var(--radius);
+        box-shadow:0 18px 50px rgba(10,60,45,.12); overflow:hidden;}
+  .hero{background:linear-gradient(135deg,var(--brand) 0%,var(--brand-dark) 100%);
+        color:#fff; padding:30px 26px 24px; text-align:center;}
+  .logo{width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.16);
+        margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+        font-size:30px;backdrop-filter:blur(2px);}
+  .hero h1{font-size:21px;margin:0;font-weight:700;letter-spacing:-.2px;}
+  .hero p{margin:6px 0 0;font-size:13.5px;opacity:.92;}
+  .perks{display:flex;justify-content:center;gap:16px;margin-top:16px;font-size:11.5px;opacity:.95;}
+  .perks span{display:flex;align-items:center;gap:5px;}
+  .body{padding:24px 24px 10px;}
+  .lead{font-size:14px;color:var(--muted);margin:0 0 20px;line-height:1.5;}
+  .lead b{color:var(--ink);font-weight:650;}
+  label{display:block;font-size:12px;font-weight:650;color:var(--muted);
+        margin:0 0 6px;letter-spacing:.02em;}
+  .field{margin-bottom:15px;}
+  input[type=text],input[type=email],input[type=tel],input[type=password]{
+    width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:11px;
+    font-size:15px;background:#fbfdfc;transition:border-color .15s,box-shadow .15s;}
+  input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(10,125,90,.12);background:#fff;}
+  .row{display:flex;gap:12px;}
+  .row .field{flex:1;}
+  .check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--muted);
+         margin-bottom:14px;line-height:1.45;}
+  .check input{margin-top:2px;flex:0 0 auto;}
+  .check a{color:var(--brand);text-decoration:none;}
+  button{width:100%;padding:14px;border:0;border-radius:11px;cursor:pointer;
+         background:linear-gradient(135deg,var(--brand),var(--brand-dark));color:#fff;
+         font-size:15.5px;font-weight:700;letter-spacing:.2px;box-shadow:0 6px 16px rgba(10,125,90,.28);}
+  button:active{transform:translateY(1px);}
+  .legal{font-size:11px;color:#97a5a0;text-align:center;margin:14px 0 2px;line-height:1.5;}
+  .foot{text-align:center;font-size:11px;color:#a3b0ab;padding:14px 24px 20px;border-top:1px solid var(--line);margin-top:6px;}
+  .foot b{color:var(--muted);}
 </style>
 </head>
 <body>
   <div class="card">
-    <div class="head">
+    <div class="hero">
       <div class="logo">&#9749;</div>
-      <h1>Riverside Cafe Guest WiFi</h1>
-      <p>Complimentary internet for our guests</p>
+      <h1>Riverside Cafe Free WiFi</h1>
+      <p>Create a free guest account to get online</p>
+      <div class="perks">
+        <span>&#9889; High-speed</span>
+        <span>&#128339; 60 min free</span>
+        <span>&#128274; Secure</span>
+      </div>
     </div>
+
     <div class="body">
-      <p class="note">Sign in to connect. Please use your email so we can send your
-         receipt and today's offers. By connecting you agree to our acceptable-use policy.</p>
+      <p class="lead">Welcome! <b>Sign up for complimentary WiFi</b> during your visit. It
+         only takes a moment and your session starts right away.</p>
+
       <form method="post" action="/login">
-        <label for="email">Email address</label>
-        <input id="email" name="email" type="email" placeholder="you@example.com" required>
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" placeholder="Your password" required>
-        <div class="terms">
-          <input type="checkbox" id="t" checked>
-          <label for="t" style="text-transform:none;font-weight:400;margin:0;">
-            I agree to the terms of service</label>
+        <div class="row">
+          <div class="field">
+            <label for="first">First name</label>
+            <input id="first" name="first_name" type="text" placeholder="Alex" required>
+          </div>
+          <div class="field">
+            <label for="last">Last name</label>
+            <input id="last" name="last_name" type="text" placeholder="Rivera" required>
+          </div>
         </div>
-        <button type="submit">Connect to WiFi</button>
+
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="field">
+          <label for="phone">Mobile number</label>
+          <input id="phone" name="phone" type="tel" placeholder="(555) 123-4567">
+        </div>
+
+        <div class="field">
+          <label for="password">Create a password</label>
+          <input id="password" name="password" type="password" placeholder="Choose a password" required>
+        </div>
+
+        <div class="check">
+          <input type="checkbox" id="terms" name="terms" value="yes" required>
+          <label for="terms" style="text-transform:none;font-weight:400;margin:0;color:var(--muted);">
+            I agree to the <a href="#">Terms of Service</a> and
+            <a href="#">Acceptable Use Policy</a>.</label>
+        </div>
+        <div class="check">
+          <input type="checkbox" id="offers" name="offers" value="yes" checked>
+          <label for="offers" style="text-transform:none;font-weight:400;margin:0;color:var(--muted);">
+            Send me Riverside Cafe offers and news by email.</label>
+        </div>
+
+        <button type="submit">Create account &amp; connect</button>
+
+        <p class="legal">By connecting you agree to our acceptable-use policy.
+           Session limited to 60 minutes per device.</p>
       </form>
     </div>
-    <div class="foot">Riverside Cafe &middot; Secure guest access</div>
+
+    <div class="foot">Powered by <b>RiverNet Guest WiFi</b> &middot; Need help? Ask at the counter</div>
   </div>
 </body>
 </html>
